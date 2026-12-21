@@ -1,0 +1,205 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Timetablu • Weekly planner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:black;color:#f6f6fa;font:14px "Segoe UI",Arial,sans-serif;color-scheme:dark}canvas{position:fixed;inset:0;z-index:-2}main{width:min(92%,1280px);margin:auto;padding:24px 0}header,footer,.row,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer{justify-content:space-between}strong{font-size:21px;letter-spacing:-.8px;display:flex;align-items:center;gap:9px}button,input,select{font:inherit;color:inherit;background:#101114;border:1px solid #303137;border-radius:10px;padding:10px 15px}button{cursor:pointer;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px}button:hover{filter:brightness(1.32);border-color:#888}svg{vertical-align:middle}.mint{background:#98f4ce;color:#051c15;font-weight:650;border-color:transparent}.hero{position:relative;padding:38px 0 24px}h1{font-size:clamp(34px,4vw,54px);letter-spacing:-.055em;margin:0 0 20px;font-weight:600}.planet{position:absolute;right:13%;top:-15px;width:340px;height:200px;z-index:-1}.tools{position:absolute;bottom:24px;right:0}.nav button{padding:8px}.nav b{min-width:150px;text-align:center;font-size:16px;font-weight:500}.nav button:last-child{padding:8px 14px;margin-left:5px}.scroll{overflow:auto;border-radius:17px;border:1px solid #292b31;background:#090a0ded}.line{display:grid;grid-template-columns:128px 1fr;min-width:var(--min);border-bottom:1px solid #24252a}.line:last-child{border:0}.day{display:flex;align-items:center;gap:10px;padding-left:16px;font-weight:500;background:#101115;position:sticky;left:0;z-index:2;border-right:1px solid #282a2f}.day span{color:#999da9;font-size:13px;width:25px;line-height:25px;text-align:center;border-radius:50%}.now span{background:#99f5d1;color:#071910}.now{color:#99f5d1}.track{height:clamp(64px,8vh,88px);position:relative;background:linear-gradient(90deg,transparent calc(100% - 1px),#202126 0) 0 0/var(--unit) 100%;touch-action:none;cursor:crosshair;user-select:none}.hours{display:flex;background:#101115}.hours div{width:var(--unit);padding:15px 0;text-align:center;font-size:12px;color:#afb1bd}.line:first-child .day{font-size:12px;color:#aaaeb8}.event{position:absolute;top:6px;bottom:6px;display:flex;align-items:center;background:color-mix(in srgb,var(--c) 15%,#090a0d);border:1px solid color-mix(in srgb,var(--c) 33%,#090a0d);color:var(--c);border-radius:10px;overflow:hidden;touch-action:none} .event{container-type:inline-size}@container (max-width:85px){.edit{padding-left:3px!important;font-size:11px!important}.dot{width:17px}.edge{width:5px}}.edit{background:none;border:none;padding:0 0 0 11px;min-width:0;flex:1;height:100%;text-align:left;display:block;font-size:14px;font-weight:600}.edit span,small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}small{font-size:11px;opacity:.8;margin-top:4px;font-weight:400}.dot{border:none;background:none;padding:0;width:26px;height:100%;flex:none}.dot:before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid #72e9ad;background:#61ffae16}.done .dot:before{background:#74ffc0;box-shadow:0 0 9px #58ffac88}.done .edit span{text-decoration:line-through;opacity:.7}.edge{width:8px;height:100%;cursor:ew-resize;flex:none}.edge:hover{background:#ffffff24}.ghost{pointer-events:none;background:#98f4ce40;position:absolute;inset-block:4px;border-radius:8px;z-index:3}
+footer{margin-top:20px;color:#a1a4ae;font-size:13px}footer button{color:#eee}.sub{color:#a0a2ab;background:none;border:none;font-size:13px;padding:6px}.meter{width:100px;height:5px;border-radius:10px;background:#25272b;overflow:hidden}.meter i{display:block;height:100%;background:#94f4cd}.muted{color:#aaaeb7;font-size:13px}dialog{width:min(410px,94vw);background:#101115;color:white;border:1px solid #35363d;border-radius:20px;padding:24px}dialog::backdrop{background:#000b;backdrop-filter:blur(5px)}h2{margin:0 0 20px;letter-spacing:-.6px}label{display:block;color:#bbb;margin:14px 0}input,select{display:block;width:100%;margin-top:6px;color:white;background:#1b1d22}.row label{flex:1}.actions{justify-content:end;margin-top:22px}.bad{color:#ffa5a5;margin-right:auto}.swatch{background:var(--c);border:3px solid #101115;border-radius:50%;padding:12px}.chosen{outline:1px solid white}.bar{background:#282a31;height:12px;border-radius:6px;overflow:hidden}.bar div{height:100%;background:#90edc6}.stat{display:grid;grid-template-columns:42px 1fr 40px;align-items:center;gap:12px;margin:18px 0}
+@media(max-width:840px){.tools{position:static;margin-top:15px}.planet{right:0;width:40%;top:-34px;opacity:.65}.hero{padding:26px 0 16px}.line{grid-template-columns:98px 1fr}.day{padding-left:4px;gap:3px;font-size:12px}.meter{display:none}header .row{font-size:12px}.nav{gap:5px}.nav b{min-width:130px;font-size:14px}.track{touch-action:auto}.scroll{touch-action:auto}footer{gap:14px}}
+
+body{--ink:#f8f8fc;--faint:#afb2be;--surface:#101114;--line:#303139;--accent:#99f5d1;--bg:#090a0def;--on:#061911;color:var(--ink);overflow:hidden}
+body[data-theme=mono]{--surface:#080808;--line:#737373;--bg:#111111f7;--accent:#fff;--on:black;--faint:#ccc;--ink:white}
+body[data-theme=light]{background:white;color-scheme:light;--ink:#20232b;--faint:#545e70;--surface:#f5f6f8;--line:#d6dae2;--bg:white;--accent:#252933;--on:white}
+[data-theme=light] #sky{display:none}[data-theme=mono] #sky{filter:grayscale(1);opacity:.55}
+main{width:100%;max-width:none;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(5px,1.6vh,16px);padding:clamp(6px,1.7vh,18px) 2vw}
+header,.tools,.nav,.progress,.themes,footer{display:flex;position:static;align-items:center;flex-wrap:nowrap;gap:7px;margin:0}
+header{justify-content:space-between;gap:1vw}strong{font-size:18px;gap:6px}strong svg,#pct{color:var(--accent)}
+button,input,select,dialog{background:var(--surface);border-color:var(--line);color:var(--ink)}
+header button,footer button,.nav button,.nav button:last-child{font-size:13px;padding:0 11px;height:34px;white-space:nowrap;margin:0;border-radius:8px}
+.nav button:not(:last-child){padding:0 6px;background:transparent;border-color:transparent}.nav b{font-size:14px;min-width:138px;white-space:nowrap}
+.progress{font-size:12px;color:var(--faint);white-space:nowrap;gap:9px;margin-left:auto;margin-right:1vw}.meter{background:var(--line);width:6vw}.meter i,.mint,.now span,.bar div{background:var(--accent);color:var(--on)}.mint{border-color:transparent}.themes{padding:2px;border:1px solid var(--line);border-radius:10px;background:var(--surface);gap:2px}.themes button{height:28px;width:30px;padding:0;background:none;border:0;color:var(--faint);border-radius:7px}.themes svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round}.themes [aria-pressed=true]{background:var(--accent);color:var(--on)}
+#grid{display:grid;grid-template-rows:clamp(23px,5.3vh,48px) repeat(7,minmax(0,1fr));background:var(--bg);border-color:var(--line);overflow:hidden;border-radius:12px}
+.line{grid-template-columns:clamp(112px,10vw,150px) minmax(0,1fr);min-width:0;border-color:var(--line)}
+.day,.hours{background:var(--surface);border-color:var(--line);min-width:0}.day{gap:0;padding-left:8px}.day span{margin-right:6px}.day em{font-style:normal}.hours div,.line:first-child .day,.day:not(.now) span,footer,.muted,label,.sub{color:var(--faint)}
+.hours div{display:grid;align-items:center;padding:0;min-width:0;overflow:hidden;font-size:clamp(10px,1vw,13px)}
+.now{color:var(--accent)}.track{height:auto;min-width:0;touch-action:none;background-image:linear-gradient(90deg,transparent calc(100% - 1px),color-mix(in srgb,var(--line) 85%, transparent) 0)}
+.event{inset-block:clamp(2px,.65vh,8px);border-radius:7px;container-type:size}
+[data-theme=mono] .event,[data-theme=mono] .swatch{background:rgb(var(--shade) var(--shade) var(--shade));border-color:#919191;color:white}
+[data-theme=mono] .dot:before{border-color:white;background:none}[data-theme=mono] .done .dot:before{background:white;box-shadow:0 0 5px #fff8}
+[data-theme=light] .event{background:color-mix(in srgb,var(--c) 30%,white);color:color-mix(in srgb,var(--c) 36%,black);border-color:color-mix(in srgb,var(--c) 75%,#333)}
+[data-theme=light] .dot:before{border-color:#177b57}[data-theme=light] .done .dot:before{background:#177b57;box-shadow:none}
+[data-theme=light] .bad,[data-theme=light] #err{color:#ae2634!important}[data-theme=light] .bar{background:#ddd}
+.chosen{outline-color:var(--ink)}.swatch{border-color:var(--surface)}footer{justify-content:space-between;font-size:12px}footer .row{gap:6px}#notice{position:fixed;bottom:0;left:2vw;font-size:10px}.edge:hover{background:#8886}
+@container (max-height:42px) or (max-width:78px){.edit small{display:none}}
+@container (max-width:60px){.event .edit{font-size:10px!important;padding:0 2px!important}.dot{width:15px}.edge{width:4px}}
+@container (max-width:34px){.edit{position:absolute;inset:0 0 45%;width:100%;height:auto}.dot{position:absolute;bottom:0;width:100%;height:45%}.edge{display:none}.dot:before{width:6px;height:6px}}
+@media(max-width:1080px){strong span,.meter{display:none}.progress{margin:0}.day{font-size:13px}.tools button{padding:0 8px}}
+@media(max-width:890px){header{display:grid;grid-template-columns:auto 1fr auto;gap:6px}.nav{grid-area:2/1/3/3}.themes{grid-area:1/3;justify-self:end}.tools{grid-area:2/3;justify-self:end}.progress{justify-self:start}.meter{display:block;width:64px}.line{grid-template-columns:70px minmax(0,1fr)}.day em:last-child,footer .row span{display:none}.day{padding:2px}.day span{margin-right:1px}.day em:first-of-type{display:inline}.line:first-child .day{padding-left:8px;font-size:10px}}
+@media(max-width:565px){.tools button,.nav button:last-child{font-size:11px;padding:0 5px}.tools button svg,.nav button:last-child{display:none}.nav,.tools{gap:2px}.nav b{min-width:0;font-size:12px}.nav button:not(:last-child){padding:0 1px}.line{grid-template-columns:42px minmax(0,1fr)}.day{flex-direction:column;justify-content:center;font-size:11px}.day span{line-height:20px;width:20px;font-size:11px}.hours div{font-size:9px}.line:first-child .day{font-size:0}.line:first-child .day:before{content:'Day';font-size:10px}.event{border-radius:4px}}
+@media(max-height:500px){header button,footer button,.nav button,.nav button:last-child{height:25px}.day span{line-height:18px}.event{inset-block:1px}.edit small{display:none}}
+#eraseWeek{width:34px;padding:0;color:var(--faint)}#eraseWeek svg{display:block}#eraseWeek:enabled:hover{color:var(--ink);border-color:currentColor}#eraseWeek:disabled{opacity:.35;cursor:default}
+@media(max-width:410px){#hours{font-size:0;gap:0;width:30px}#hours svg{display:block}#eraseWeek{width:30px}.nav b{font-size:10px}}
+
+[hidden]{display:none!important}
+#eraserTools{position:relative;display:flex;z-index:6}
+#eraseMenu{position:absolute;right:0;top:calc(100% + 6px);padding:5px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 28px #0004;border-radius:12px;display:grid;gap:3px}
+#eraseMenu button{justify-content:flex-start;border:0;background:transparent;gap:10px;padding:0 12px;height:37px;font-size:13px}
+#eraseMenu svg{display:block}
+#eraseMenu button:hover,#eraseMenu button:focus-visible,#eraseWeek[aria-expanded=true]{background:var(--line);color:var(--ink)}
+.erasing #eraseWeek,#finishErase{background:var(--accent);color:var(--on);border-color:transparent}
+.erasing #hint,.erasing #clear{display:none!important}
+body{--rubber:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M7%2020l-4.5-4.5a1.7%201.7%200%200%201%200-2.4L13%202.6a1.7%201.7%200%200%201%202.4%200l6%206a1.7%201.7%200%200%201%200%202.4l-9%209H7Zm0-11.4%208.4%208.4M12%2020h10%22%2F%3E%3C%2Fsvg%3E") 7 20,crosshair}body[data-theme=light]{--rubber:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22%23191919%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M7%2020l-4.5-4.5a1.7%201.7%200%200%201%200-2.4L13%202.6a1.7%201.7%200%200%201%202.4%200l6%206a1.7%201.7%200%200%201%200%202.4l-9%209H7Zm0-11.4%208.4%208.4M12%2020h10%22%2F%3E%3C%2Fsvg%3E") 7 20,crosshair}
+.erasing #grid,.erasing #grid *{cursor:var(--rubber);touch-action:none}
+.erasing #eraseWeek:enabled,.erasing #eraseWeek:enabled:hover{background:var(--surface);color:var(--ink);border-color:var(--accent);filter:none}
+
+@media(max-width:600px){#eraseMenu{right:-44px}footer .row{gap:3px}footer button{padding:0 6px;font-size:11px}#undoErase:not([hidden])~#clear{display:none!important}}
+
+#social{position:relative;flex:none}
+#social summary{display:grid;place-items:center;width:32px;height:clamp(25px,6vh,30px);cursor:pointer;color:var(--faint);border-radius:9px;list-style:none}
+#social summary::-webkit-details-marker{display:none}
+#social summary:hover,#social[open] summary{color:var(--accent);background:var(--surface)}
+#social nav{position:absolute;right:0;bottom:calc(100% + 6px);display:grid;padding:5px;border-radius:13px;border:1px solid var(--line);background:var(--surface);box-shadow:0 8px 30px #0003;z-index:12}
+#social a{display:flex;align-items:center;justify-content:space-between;width:144px;padding:10px 12px;color:var(--ink);font-size:13px;text-decoration:none;border-radius:8px}
+#social a:after{content:"↗";color:var(--faint)}
+#social a:hover,#social a:focus-visible{background:var(--line);color:var(--accent)}
+footer .actions{display:flex;align-items:center;gap:5px}
+</style>
+<canvas id="sky"></canvas><main><header><strong><svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 3h18c0 5-4 7-9 11S5 20 5 25h18c0-5-4-7-9-11S5 8 5 3Z"/><path fill="currentColor" stroke="none" d="M9 6h10l-5 4zM8.5 23l5.5-4 5.5 4z"/></svg><span>Timetablu</span></strong><div class="row nav"><button id="prev" aria-label="Previous week">‹</button><b id="range"></b><button id="next" aria-label="Next week">›</button><button id="today">Today</button></div>
+<div class="progress"><span id="count"></span><div class="meter"><i id="fill"></i></div><b id="pct"></b></div>
+<div class="themes" aria-label="Theme"><button data-mode="space" title="Space" aria-label="Space"><svg viewBox="0 0 24 24"><path d="M10 3Q10 12 2 13Q10 13 10 22Q11 13 19 13Q11 12 10 3ZM19 2V8M16 5H22"/></svg></button><button data-mode="mono" title="Mono" aria-label="Mono"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3A9 9 0 0 0 12 21Z"/></svg></button><button data-mode="light" title="Light" aria-label="Light"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button></div>
+<div class="tools"><div id="eraserTools"><button aria-expanded="false" aria-controls="eraseMenu" id="eraseWeek" title="Eraser options" aria-label="Eraser options"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M7 20l-4.5-4.5a1.7 1.7 0 0 1 0-2.4L13 2.6a1.7 1.7 0 0 1 2.4 0l6 6a1.7 1.7 0 0 1 0 2.4l-9 9H7Zm0-11.4 8.4 8.4M12 20h10"/></svg></button><div id="eraseMenu" hidden><button id="brush"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M7 20l-4.5-4.5a1.7 1.7 0 0 1 0-2.4L13 2.6a1.7 1.7 0 0 1 2.4 0l6 6a1.7 1.7 0 0 1 0 2.4l-9 9H7Zm0-11.4 8.4 8.4M12 20h10"/></svg>Erase tiles</button><button id="wipe" title="Clear all tiles this week"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><rect x="1" y="1" width="3.3" height="3.3" rx=".65"/><rect x="6" y="1" width="3.3" height="3.3" rx=".65"/><rect x="11" y="1" width="3.3" height="3.3" rx=".65"/><rect x="16" y="1" width="3.3" height="3.3" rx=".65"/><rect x="1" y="6" width="3.3" height="3.3" rx=".65"/><rect x="6" y="6" width="3.3" height="3.3" rx=".65"/><rect x="11" y="6" width="3.3" height="3.3" rx=".65"/><rect x="16" y="6" width="3.3" height="3.3" rx=".65"/><rect x="1" y="11" width="3.3" height="3.3" rx=".65"/><rect x="6" y="11" width="3.3" height="3.3" rx=".65"/><rect x="11" y="11" width="3.3" height="3.3" rx=".65"/><rect x="16" y="11" width="3.3" height="3.3" rx=".65"/><rect x="1" y="16" width="3.3" height="3.3" rx=".65"/><rect x="6" y="16" width="3.3" height="3.3" rx=".65"/><rect x="11" y="16" width="3.3" height="3.3" rx=".65"/><rect x="16" y="16" width="3.3" height="3.3" rx=".65"/></svg>Clear week</button></div></div><button id="hours" title="Set hours" aria-label="Set hours">Hours</button><button class="mint" id="add">＋ Add period</button></div></header><div class="scroll" id="grid"></div><footer><div class="row"><button hidden id="finishErase">Done erasing</button><button hidden id="undoErase">↶ Undo</button><span id="hint">Drag across empty cells to create a period · Tap the circle to mark it done</span><button class="sub" id="clear">Clear examples</button></div><div class="actions"><button id="graph">View progress</button><details id="social"><summary aria-label="Social links" title="Social links"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="5" cy="12" r="2.6"/><circle cx="18" cy="5" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M7.3 10.7 15.7 6.3M7.3 13.3l8.4 4.4"/></svg></summary><nav aria-label="Social profiles"><a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/arihant_kumar_utsav/">Instagram</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/arihant-kumar-utsav">GitHub</a><a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/arihant-kumar-utsav-a72ab0449/">LinkedIn</a></nav></details></div></footer><div id="notice"></div></main>
+<dialog id="modal"></dialog>
+<script>
+const $=id=>document.getElementById(id), days='Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(' '),colors=['#bca6ff','#84dac8','#ffbf93','#8ebaff','#f4a7cd','#e6d68c'],M=$('modal'),G=$('grid')
+function icon(path){return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="'+path+'"/></svg>'}
+$('prev').innerHTML=icon('M15 6l-6 6 6 6');$('next').innerHTML=icon('M9 6l6 6-6 6')
+$('hours').innerHTML=icon('M3 7h6m4 0h8M3 17h11m4 0h3M9 4v6m8 4v6')+'Set hours'
+$('graph').innerHTML=icon('M4 19V12M10 19V5M16 19V9M22 19V3')+'View progress'
+let sky=$('sky'),c=sky.getContext('2d'),stars=[],shoot=0,sx,sy
+function resize(){sky.width=innerWidth;sky.height=innerHeight;stars=Array.from({length:innerWidth*.52},()=>[Math.random()*innerWidth,Math.random()*innerHeight,.4+Math.random()**4*1.65,Math.random()*7])}
+resize();onresize=()=>{resize();render()}
+function draw(t){if(document.body.dataset.theme==='light')return;c.clearRect(0,0,sky.width,sky.height);for(let [x,y,r,p] of stars){c.globalAlpha=.57+.4*Math.sin(t*.0016+p);c.fillStyle='#dfeaff';c.beginPath();c.arc(x,y,r,0,7);c.fill();if(r>1.85){c.fillRect(x-5,y-.4,10,.8);c.fillRect(x-.4,y-5,.8,10)}}
+let u=(t-shoot)/1100;if(shoot&&u<1){let x=sx-u*440,y=sy+u*200,g=c.createLinearGradient(x,y,x+155,y-70);g.addColorStop(0,'white');g.addColorStop(1,'transparent');c.globalAlpha=Math.sin(u*Math.PI);c.strokeStyle=g;c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x+155,y-70);c.stroke()} }
+draw(0);if(!matchMedia('(prefers-reduced-motion: reduce)').matches){setInterval(()=>draw(performance.now()),33);setInterval(()=>{shoot=performance.now();sx=innerWidth*(.4+Math.random()*.6);sy=Math.random()*70},7000)}
+let monday=new Date();monday.setHours(12,0,0,0);monday.setDate(monday.getDate()-(monday.getDay()+6)%7)
+let off=0,db={},list,key,L,R
+try{db=JSON.parse(localStorage.timetabluTrio||'{}')}catch{}
+function date(i){let d=new Date(monday);d.setDate(d.getDate()+off*7+i);return d}
+let first=date(0).toDateString()
+if(!db.weeks){db={l:8,r:20,weeks:{}};db.weeks[first]=[
+[0,8,10,'Mathematics',0],[0,11,13,'Deep work',1],[0,16,18,'Workout',2],
+[1,9,11,'Physics',3],[1,12,14,'Study group',4],[1,17,20,'Project work',0],
+[2,8,10,'Morning run',2],[2,10,13,'Programming',1],[2,15,17,'Reading',5],
+[3,9,12,'Mathematics',0],[3,13,15,'Physics',3],[3,17,19,'Workout',2],
+[4,8,11,'Project work',1],[4,12,14,'Revision',5],[4,15,18,'Study group',4],
+[5,10,12,'Morning run',2],[5,14,17,'Side project',0],[6,9,11,'Reading',5],[6,16,18,'Plan week',3]
+].map(([d,a,b,n,k])=>({d,a,b,n,k,sample:true}))}
+const pad=n=>String(n).padStart(2,'0'),time=h=>pad(Math.floor(h))+':'+pad(Math.round(h%1*60)),frac=(a,b)=>b?Math.round(100*a/b):0
+let erasing=false,historyErase=[]
+function save(eraseAction=false){if(eraseAction!==true){historyErase=[];stopErase()}try{localStorage.timetabluTrio=JSON.stringify(db)}catch{$('notice').textContent='Storage unavailable. Changes only last until reload.'}render()}
+const modes=document.querySelectorAll('[data-mode]')
+for(const btn of modes)btn.onclick=()=>{db.theme=btn.dataset.mode;save()}
+function render(){
+document.body.dataset.theme=db.theme||'space'
+for(const btn of modes)btn.setAttribute('aria-pressed',btn.dataset.mode===document.body.dataset.theme)
+
+key=date(0).toDateString();list=db.weeks[key]??=[];L=db.l;R=db.r
+let fmt=d=>d.toLocaleString('en-US',{month:'short',day:'numeric'})
+$('range').textContent=fmt(date(0))+' – '+(date(0).getMonth()==date(6).getMonth()?date(6).getDate():fmt(date(6)))+', '+date(6).getFullYear()
+$('eraseWeek').disabled=!list.length&&!erasing;$('undoErase').hidden=!historyErase.length;let done=list.filter(e=>e.done).length;$('count').textContent=done+' / '+list.length+' done';$('pct').textContent=$('fill').style.width=frac(done,list.length)+'%'
+$('clear').style.display=list.some(e=>e.sample)?'':'none'
+G.style.setProperty('--min',128+84*(R-L)+'px');G.style.setProperty('--unit',100/(R-L)+'%')
+G.innerHTML='<div class="line"><div class="day">Day / Time</div><div class="hours">'+Array.from({length:R-L},(_,i)=>'<div>'+((G.clientWidth-105)/(R-L)<42?pad(i+L):time(i+L))+'</div>').join('')+'</div></div>'
+days.forEach((day,d)=>{
+let row=document.createElement('div');row.className='line';row.innerHTML='<div class="day '+(date(d).toDateString()==new Date().toDateString()?'now':'')+'"><span>'+date(d).getDate()+'</span><em>'+day.slice(0,3)+'</em><em>'+day.slice(3)+'</em>'+'</div><div class="track"></div>';G.append(row);let tr=row.lastChild
+tr.onpointerdown=p=>drag(p,tr,d)
+list.filter(e=>e.d==d&&e.b>L&&e.a<R).forEach(e=>{
+let box=document.createElement('div');box.className='event'+(e.done?' done':'');box.style.setProperty('--c',colors[e.k]);place(box,e.a,e.b)
+box.innerHTML='<button class="edit"><span></span><small>'+time(e.a)+' – '+time(e.b)+'</small></button><button class="dot" aria-label="Toggle completion"></button><div class="edge" title="Drag to resize"></div>'
+box.style.setProperty('--shade',(45+e.k*7));box.period=e;box.title=erasing?"":e.n+' '+time(e.a)+' – '+time(e.b);box.querySelector('span').textContent=e.n;box.firstChild.onclick=()=>edit(e);box.children[1].setAttribute('aria-pressed',!!e.done);box.children[1].onclick=()=>{e.done=!e.done;e.sample=false;save()};box.onpointerdown=p=>p.stopPropagation();box.lastChild.onpointerdown=p=>{p.stopPropagation();drag(p,tr,d,e)};tr.append(box)
+})})}
+function place(el,a,b){el.style.left='calc('+100*(Math.max(a,L)-L)/(R-L)+'% + 2px)';el.style.width='calc('+100*(Math.min(R,b)-Math.max(a,L))/(R-L)+'% - 4px)'}
+function conflict(d,a,b,old){return list.some(e=>e!==old&&e.d==d&&a<e.b&&b>e.a)}
+function drag(p,tr,d,e){if(p.button)return;let rect=tr.getBoundingClientRect(),pos=q=>Math.max(L,Math.min(R,L+(q.clientX-rect.left)/rect.width*(R-L))),start=Math.min(R-1,Math.floor(pos(p))),a=e?e.a:start,b=e?e.b:start+1,g=document.createElement('div');g.className='ghost';tr.append(g);place(g,a,b);tr.setPointerCapture(p.pointerId)
+tr.onpointermove=q=>{if(Math.abs(q.clientX-p.clientX)<5)return;let x=Math.round(pos(q)*2)/2;if(e)b=Math.max(a+.5,x);else{a=Math.min(start,x);b=Math.max(start+.5,x)}place(g,a,b);g.style.background=conflict(d,a,b,e)?'#ff888855':''}
+function stop(){g.remove();tr.onpointermove=tr.onpointerup=tr.onpointercancel=null}
+tr.onpointercancel=stop;tr.onpointerup=()=>{stop();if(e&&!conflict(d,a,b,e)&&b!==e.b){e.b=b;e.sample=false;save()}else edit(e,d,a,b)}}
+function options(a,b,v,step=.5){let s='';for(let h=a;h<=b;h+=step)s+='<option value="'+h+'" '+(v==h?'selected':'')+'>'+time(h)+'</option>';return s}
+function popup(title,body,submit,label='Save',extra=''){M.innerHTML='<form><h2>'+title+'</h2>'+body+'<div id="err" style="color:#ffa4aa"></div><div class="row actions">'+extra+'<button type=button id="cancel">Close</button>'+(submit?'<button class="mint">'+label+'</button>':'')+'</div></form>';$('cancel').onclick=()=>M.close();M.firstChild.onsubmit=p=>{p.preventDefault();if(submit)submit()};M.showModal()}
+function fields(a,b,step){return '<div class="row"><label>Start<select id="a">'+options(0,24-step,a,step)+'</select></label><label>End<select id="b">'+options(step,24,b,step)+'</select></label></div>'}
+function edit(e,d=e?.d??0,a=e?.a??L,b=e?.b??a+1){let k=e?.k??0
+popup(e?'Edit period':'New period','<label>Activity<input id="name" required maxlength="70" placeholder="What are you planning?"></label><label>Day<select id="day">'+days.map((n,i)=>'<option value="'+i+'" '+(i==d?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+fields(a,b,.5)+'<div class="row" id="palette"></div>',()=>{
+let n=$('name').value.trim();a=+$('a').value;b=+$('b').value;d=+$('day').value
+if(!n||a>=b||conflict(d,a,b,e))return $('err').textContent=!n?'Enter an activity.':a>=b?'End must be after start.':'This time overlaps another period.'
+let item={n,a,b,d,k,done:e?.done??false};if(e)Object.assign(e,item,{sample:false});else list.push(item);db.l=Math.min(L,Math.floor(a));db.r=Math.max(R,Math.ceil(b));M.close();save()
+},'Save period',e?'<button class="bad" id="del" type="button">Delete</button>':'')
+$('name').value=e?.n||'';if(e)$('del').onclick=()=>{list.splice(list.indexOf(e),1);M.close();save()}
+colors.forEach((color,i)=>{let btn=document.createElement('button');btn.style.setProperty('--shade',45+i*7);btn.type='button';btn.className='swatch'+(k==i?' chosen':'');btn.ariaLabel=['Lavender','Mint','Peach','Blue','Pink','Gold'][i];btn.style.setProperty('--c',color);btn.onclick=()=>{M.querySelector('.chosen').classList.remove('chosen');btn.classList.add('chosen');k=i};$('palette').append(btn)})}
+$('add').onclick=()=>{for(let d=0;d<7;d++)for(let a=L;a<R;a+=.5)if(!conflict(d,a,a+1)&&a+1<=R)return edit(null,d,a,a+1);edit()}
+$('hours').onclick=()=>popup('Visible hours',fields(L,R,1)+'<p class="muted">Periods outside these hours stay saved and count toward progress.</p>',()=>{if(+$('a').value>=+$('b').value)return $('err').textContent='End must be after start.';db.l=+$('a').value;db.r=+$('b').value;M.close();save()})
+
+function menu(open){
+ $('eraseMenu').hidden=!open
+ $('eraseWeek').setAttribute('aria-expanded',String(open))
+}
+function stopErase(){
+ erasing=false
+ document.body.classList.remove('erasing')
+ $('finishErase').hidden=true
+ $('eraseWeek').title='Eraser options'
+ $('eraseWeek').disabled=!list?.length
+ menu(false)
+}
+function removeTiles(item){
+ if(!list.length||(item&&!list.includes(item)))return
+ historyErase.push(list.slice())
+ db.weeks[key]=item?list.filter(e=>e!==item):[]
+ if(!db.weeks[key].length)stopErase()
+ save(true)
+}
+$('eraseWeek').onclick=()=>{
+ if(erasing){stopErase();return}
+ menu($('eraseMenu').hidden)
+}
+$('brush').onclick=()=>{
+ menu(false);erasing=true;render()
+ document.body.classList.add('erasing')
+ $('finishErase').hidden=false
+ $('eraseWeek').title='Stop erasing (Esc)'
+}
+$('wipe').onclick=()=>{stopErase();removeTiles()}
+$('finishErase').onclick=stopErase
+$('undoErase').onclick=()=>{
+ stopErase()
+ if(historyErase.length){db.weeks[key]=historyErase.pop();save(true)}
+}
+document.addEventListener('keydown',p=>{
+ if(p.key==='Escape'&&erasing){stopErase();render()}else if(p.key==='Escape')menu(false)
+ if((p.ctrlKey||p.metaKey)&&p.key.toLowerCase()==='z'&&!M.open&&historyErase.length){p.preventDefault();$('undoErase').click()}
+})
+document.addEventListener('click',p=>{
+ if(!p.target.closest('#eraserTools')){
+ menu(false)
+ if(erasing&&!G.contains(p.target))stopErase()
+ }
+ if(p.target.closest('#prev,#next,#today')){historyErase=[];$('undoErase').hidden=true}
+},true)
+for(const type of ['pointerdown','pointermove','click']){
+ G.addEventListener(type,p=>{
+ if(!erasing)return
+ p.preventDefault();p.stopImmediatePropagation()
+ if(type==='click')return
+ if(type==='pointerdown')G.setPointerCapture(p.pointerId)
+ const tile=document.elementFromPoint(p.clientX,p.clientY)?.closest('.event')
+ if(tile&&G.contains(tile))removeTiles(tile.period)
+ },true)
+}
+$('clear').onclick=()=>{db.weeks[key]=list.filter(e=>!e.sample);save()}
+$('graph').onclick=()=>popup('Weekly progress','<p>'+ $('pct').textContent+' completed · '+$('count').textContent+'</p>'+days.map((day,i)=>{let all=list.filter(e=>e.d==i),n=all.filter(e=>e.done).length;return '<div class="stat">'+day.slice(0,3)+'<div class="bar"><div style="width:'+frac(n,all.length)+'%"></div></div>'+n+' / '+all.length+'</div>'}).join('')+'<p class="muted">Each bar shows completed periods out of all planned periods for that day.</p>')
+$('prev').onclick=()=>{off--;render()};$('next').onclick=()=>{off++;render()};$('today').onclick=()=>{off=0;render()};save()
+</script><script>
+(()=>{
+const panel=document.getElementById('social');
+document.addEventListener('click',e=>{if(!panel.contains(e.target)||e.target.closest('#social a'))panel.open=false});
+document.addEventListener('focusin',e=>{if(!panel.contains(e.target))panel.open=false});
+document.addEventListener('keydown',e=>{if(panel.open&&e.key==='Escape'){panel.open=false;panel.querySelector('summary').focus()}});
+})();
+</script></html>
+
