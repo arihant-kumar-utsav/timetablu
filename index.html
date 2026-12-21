@@ -60,11 +60,24 @@ body{--rubber:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.or
 #social a:after{content:"↗";color:var(--faint)}
 #social a:hover,#social a:focus-visible{background:var(--line);color:var(--accent)}
 footer .actions{display:flex;align-items:center;gap:5px}
+
+.edit{cursor:grab;touch-action:none;user-select:none}
+.event.moving{opacity:.29}
+.event.moving .edit{cursor:grabbing}
+.event::after{content:"";position:absolute;pointer-events:none;bottom:0;left:0;width:var(--elapsed,0%);height:3px;background:currentColor;opacity:.68}
+.event.live small{color:inherit;font-variant-numeric:tabular-nums;opacity:.9}
+@container (min-width:64px) and (min-height:40px){.event.live .edit small{display:block;font-size:10px}}
+#moveHint{position:fixed;pointer-events:none;bottom:12px;left:50%;transform:translateX(-50%);padding:7px 12px;z-index:20;font-size:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;white-space:nowrap}
+#autoColour{margin:12px 0 10px;font-size:12px;padding:5px 10px;height:32px}
+#autoColour[aria-pressed=true]{background:var(--accent);color:var(--on)}
+#palette{gap:8px;flex-wrap:wrap}
+#palette .swatch{width:28px;height:28px;padding:0}
+#palette .chosen{outline:2px solid var(--ink);outline-offset:1px}
 </style>
 <canvas id="sky"></canvas><main><header><strong><svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 3h18c0 5-4 7-9 11S5 20 5 25h18c0-5-4-7-9-11S5 8 5 3Z"/><path fill="currentColor" stroke="none" d="M9 6h10l-5 4zM8.5 23l5.5-4 5.5 4z"/></svg><span>Timetablu</span></strong><div class="row nav"><button id="prev" aria-label="Previous week">‹</button><b id="range"></b><button id="next" aria-label="Next week">›</button><button id="today">Today</button></div>
 <div class="progress"><span id="count"></span><div class="meter"><i id="fill"></i></div><b id="pct"></b></div>
 <div class="themes" aria-label="Theme"><button data-mode="space" title="Space" aria-label="Space"><svg viewBox="0 0 24 24"><path d="M10 3Q10 12 2 13Q10 13 10 22Q11 13 19 13Q11 12 10 3ZM19 2V8M16 5H22"/></svg></button><button data-mode="mono" title="Mono" aria-label="Mono"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3A9 9 0 0 0 12 21Z"/></svg></button><button data-mode="light" title="Light" aria-label="Light"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button></div>
-<div class="tools"><div id="eraserTools"><button aria-expanded="false" aria-controls="eraseMenu" id="eraseWeek" title="Eraser options" aria-label="Eraser options"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M7 20l-4.5-4.5a1.7 1.7 0 0 1 0-2.4L13 2.6a1.7 1.7 0 0 1 2.4 0l6 6a1.7 1.7 0 0 1 0 2.4l-9 9H7Zm0-11.4 8.4 8.4M12 20h10"/></svg></button><div id="eraseMenu" hidden><button id="brush"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M7 20l-4.5-4.5a1.7 1.7 0 0 1 0-2.4L13 2.6a1.7 1.7 0 0 1 2.4 0l6 6a1.7 1.7 0 0 1 0 2.4l-9 9H7Zm0-11.4 8.4 8.4M12 20h10"/></svg>Erase tiles</button><button id="wipe" title="Clear all tiles this week"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><rect x="1" y="1" width="3.3" height="3.3" rx=".65"/><rect x="6" y="1" width="3.3" height="3.3" rx=".65"/><rect x="11" y="1" width="3.3" height="3.3" rx=".65"/><rect x="16" y="1" width="3.3" height="3.3" rx=".65"/><rect x="1" y="6" width="3.3" height="3.3" rx=".65"/><rect x="6" y="6" width="3.3" height="3.3" rx=".65"/><rect x="11" y="6" width="3.3" height="3.3" rx=".65"/><rect x="16" y="6" width="3.3" height="3.3" rx=".65"/><rect x="1" y="11" width="3.3" height="3.3" rx=".65"/><rect x="6" y="11" width="3.3" height="3.3" rx=".65"/><rect x="11" y="11" width="3.3" height="3.3" rx=".65"/><rect x="16" y="11" width="3.3" height="3.3" rx=".65"/><rect x="1" y="16" width="3.3" height="3.3" rx=".65"/><rect x="6" y="16" width="3.3" height="3.3" rx=".65"/><rect x="11" y="16" width="3.3" height="3.3" rx=".65"/><rect x="16" y="16" width="3.3" height="3.3" rx=".65"/></svg>Clear week</button></div></div><button id="hours" title="Set hours" aria-label="Set hours">Hours</button><button class="mint" id="add">＋ Add period</button></div></header><div class="scroll" id="grid"></div><footer><div class="row"><button hidden id="finishErase">Done erasing</button><button hidden id="undoErase">↶ Undo</button><span id="hint">Drag across empty cells to create a period · Tap the circle to mark it done</span><button class="sub" id="clear">Clear examples</button></div><div class="actions"><button id="graph">View progress</button><details id="social"><summary aria-label="Social links" title="Social links"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="5" cy="12" r="2.6"/><circle cx="18" cy="5" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M7.3 10.7 15.7 6.3M7.3 13.3l8.4 4.4"/></svg></summary><nav aria-label="Social profiles"><a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/arihant_kumar_utsav/">Instagram</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/arihant-kumar-utsav">GitHub</a><a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/arihant-kumar-utsav-a72ab0449/">LinkedIn</a></nav></details></div></footer><div id="notice"></div></main>
+<div class="tools"><div id="eraserTools"><button aria-expanded="false" aria-controls="eraseMenu" id="eraseWeek" title="Eraser options" aria-label="Eraser options"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M7 20l-4.5-4.5a1.7 1.7 0 0 1 0-2.4L13 2.6a1.7 1.7 0 0 1 2.4 0l6 6a1.7 1.7 0 0 1 0 2.4l-9 9H7Zm0-11.4 8.4 8.4M12 20h10"/></svg></button><div id="eraseMenu" hidden><button id="brush"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M7 20l-4.5-4.5a1.7 1.7 0 0 1 0-2.4L13 2.6a1.7 1.7 0 0 1 2.4 0l6 6a1.7 1.7 0 0 1 0 2.4l-9 9H7Zm0-11.4 8.4 8.4M12 20h10"/></svg>Erase tiles</button><button id="wipe" title="Clear all tiles this week"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><rect x="1" y="1" width="3.3" height="3.3" rx=".65"/><rect x="6" y="1" width="3.3" height="3.3" rx=".65"/><rect x="11" y="1" width="3.3" height="3.3" rx=".65"/><rect x="16" y="1" width="3.3" height="3.3" rx=".65"/><rect x="1" y="6" width="3.3" height="3.3" rx=".65"/><rect x="6" y="6" width="3.3" height="3.3" rx=".65"/><rect x="11" y="6" width="3.3" height="3.3" rx=".65"/><rect x="16" y="6" width="3.3" height="3.3" rx=".65"/><rect x="1" y="11" width="3.3" height="3.3" rx=".65"/><rect x="6" y="11" width="3.3" height="3.3" rx=".65"/><rect x="11" y="11" width="3.3" height="3.3" rx=".65"/><rect x="16" y="11" width="3.3" height="3.3" rx=".65"/><rect x="1" y="16" width="3.3" height="3.3" rx=".65"/><rect x="6" y="16" width="3.3" height="3.3" rx=".65"/><rect x="11" y="16" width="3.3" height="3.3" rx=".65"/><rect x="16" y="16" width="3.3" height="3.3" rx=".65"/></svg>Clear week</button></div></div><button id="hours" title="Set hours" aria-label="Set hours">Hours</button><button class="mint" id="add">＋ Add period</button></div></header><div class="scroll" id="grid"></div><footer><div class="row"><button hidden id="finishErase">Done erasing</button><button hidden id="undoErase">↶ Undo</button><span id="hint">Drag to create or move a period · Tap the circle to mark it done</span><button class="sub" id="clear">Clear examples</button></div><div class="actions"><button id="graph">View progress</button><details id="social"><summary aria-label="Social links" title="Social links"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="5" cy="12" r="2.6"/><circle cx="18" cy="5" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M7.3 10.7 15.7 6.3M7.3 13.3l8.4 4.4"/></svg></summary><nav aria-label="Social profiles"><a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/arihant_kumar_utsav/">Instagram</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/arihant-kumar-utsav">GitHub</a><a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/arihant-kumar-utsav-a72ab0449/">LinkedIn</a></nav></details></div></footer><div id="notice"></div></main>
 <dialog id="modal"></dialog>
 <script>
 const $=id=>document.getElementById(id), days='Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(' '),colors=['#bca6ff','#84dac8','#ffbf93','#8ebaff','#f4a7cd','#e6d68c'],M=$('modal'),G=$('grid')
@@ -113,8 +126,83 @@ tr.onpointerdown=p=>drag(p,tr,d)
 list.filter(e=>e.d==d&&e.b>L&&e.a<R).forEach(e=>{
 let box=document.createElement('div');box.className='event'+(e.done?' done':'');box.style.setProperty('--c',colors[e.k]);place(box,e.a,e.b)
 box.innerHTML='<button class="edit"><span></span><small>'+time(e.a)+' – '+time(e.b)+'</small></button><button class="dot" aria-label="Toggle completion"></button><div class="edge" title="Drag to resize"></div>'
-box.style.setProperty('--shade',(45+e.k*7));box.period=e;box.title=erasing?"":e.n+' '+time(e.a)+' – '+time(e.b);box.querySelector('span').textContent=e.n;box.firstChild.onclick=()=>edit(e);box.children[1].setAttribute('aria-pressed',!!e.done);box.children[1].onclick=()=>{e.done=!e.done;e.sample=false;save()};box.onpointerdown=p=>p.stopPropagation();box.lastChild.onpointerdown=p=>{p.stopPropagation();drag(p,tr,d,e)};tr.append(box)
-})})}
+box.style.setProperty('--shade',(45+e.k*7));box.period=e;box.title=erasing?"":e.n+' '+time(e.a)+' – '+time(e.b);box.querySelector('span').textContent=e.n;bindMove(box,e);box.children[1].setAttribute('aria-pressed',!!e.done);box.children[1].onclick=()=>{e.done=!e.done;e.sample=false;save()};box.onpointerdown=p=>p.stopPropagation();box.lastChild.onpointerdown=p=>{p.stopPropagation();drag(p,tr,d,e)};tr.append(box)
+})})
+updateClocks()
+}
+function elapsed(e,now){
+ const today=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12)
+ const day=date(e.d)
+ if(day.toDateString()!==today.toDateString())return day<today?1:0
+ const seconds=now.getHours()*3600+now.getMinutes()*60+now.getSeconds()
+ return Math.max(0,Math.min(1,(seconds-e.a*3600)/((e.b-e.a)*3600)))
+}
+function updateClocks(){
+ const now=new Date()
+ G.querySelectorAll('.line .day span').forEach((el,d)=>el.parentElement.classList.toggle('now',date(d).toDateString()===now.toDateString()))
+ G.querySelectorAll('.event').forEach(box=>{
+  const e=box.period,f=elapsed(e,now),live=f>0&&f<1||f===0&&date(e.d).toDateString()===now.toDateString()&&now.getHours()+now.getMinutes()/60===e.a
+  if(!live&&box.dataset.phase===String(f))return
+  box.dataset.phase=String(f)
+  box.style.setProperty('--elapsed',100*f+'%')
+  box.classList.toggle('live',live)
+  const seconds=Math.round(f*(e.b-e.a)*3600)
+  const timer=(seconds>=3600?Math.floor(seconds/3600)+':':'')+pad(Math.floor(seconds/60)%60)+':'+pad(seconds%60)
+  const range=time(e.a)+' – '+time(e.b)
+  box.querySelector('small').textContent=live?timer:range
+  box.title=e.n+' · '+range+(live?' · '+timer+' elapsed':'')
+ })
+}
+setInterval(updateClocks,1000)
+document.addEventListener('visibilitychange',updateClocks)
+function bindMove(box,e){
+ const button=box.firstChild
+ let moved=false
+ button.onclick=p=>{if(!moved||p.detail===0)edit(e)}
+ button.onpointerdown=p=>{
+  if(p.button||!p.isPrimary||erasing)return
+  moved=false
+  const tracks=[...G.querySelectorAll('.track')],origin=tracks[e.d].getBoundingClientRect()
+  const grab=L+(p.clientX-origin.left)*(R-L)/origin.width-e.a,len=e.b-e.a
+  const ghost=document.createElement('div'),hint=document.createElement('div')
+  ghost.className='ghost';hint.id='moveHint'
+  let target=null
+  button.setPointerCapture(p.pointerId)
+  function preview(q){
+   if(q.pointerId!==p.pointerId)return
+   if(!moved&&Math.hypot(q.clientX-p.clientX,q.clientY-p.clientY)<6)return
+   moved=true;box.classList.add('moving');document.body.append(hint)
+   const d=tracks.findIndex(t=>{const r=t.getBoundingClientRect();return q.clientY>=r.top&&q.clientY<r.bottom&&q.clientX>=r.left&&q.clientX<=r.right})
+   target=null
+   if(d<0||len>R-L){ghost.remove();hint.textContent=d<0?'Outside timetable · Cancel':'Widen visible hours first';return}
+   const r=tracks[d].getBoundingClientRect()
+   const a=Math.max(L,Math.min(R-len,Math.round((L+(q.clientX-r.left)*(R-L)/r.width-grab)*2)/2)),b=a+len
+   const blocked=conflict(d,a,b,e)
+   tracks[d].append(ghost);place(ghost,a,b)
+   ghost.style.background=blocked?'#ff686855':'color-mix(in srgb,var(--accent) 28%,transparent)'
+   ghost.style.outline='1px dashed '+(blocked?'#f66':'var(--accent)')
+   hint.textContent=days[d].slice(0,3)+' · '+time(a)+' – '+time(b)+(blocked?' · Occupied':'')
+   if(!blocked)target={a,b,d}
+  }
+  function cancel(){
+   button.onpointermove=button.onpointerup=button.onpointercancel=button.onlostpointercapture=null
+   document.removeEventListener('keydown',escape)
+   ghost.remove();hint.remove();box.classList.remove('moving')
+   if(button.hasPointerCapture(p.pointerId))button.releasePointerCapture(p.pointerId)
+  }
+  function escape(q){if(q.key==='Escape'){moved=true;cancel()}}
+  document.addEventListener('keydown',escape)
+  button.onpointermove=preview
+  button.onpointercancel=button.onlostpointercapture=cancel
+  button.onpointerup=q=>{
+   if(q.pointerId!==p.pointerId)return
+   preview(q);cancel()
+   if(target&&list.includes(e)&&(target.d!==e.d||target.a!==e.a)){
+    Object.assign(e,target,{sample:false});save()
+   }
+  }
+ }
+}
 function place(el,a,b){el.style.left='calc('+100*(Math.max(a,L)-L)/(R-L)+'% + 2px)';el.style.width='calc('+100*(Math.min(R,b)-Math.max(a,L))/(R-L)+'% - 4px)'}
 function conflict(d,a,b,old){return list.some(e=>e!==old&&e.d==d&&a<e.b&&b>e.a)}
 function drag(p,tr,d,e){if(p.button)return;let rect=tr.getBoundingClientRect(),pos=q=>Math.max(L,Math.min(R,L+(q.clientX-rect.left)/rect.width*(R-L))),start=Math.min(R-1,Math.floor(pos(p))),a=e?e.a:start,b=e?e.b:start+1,g=document.createElement('div');g.className='ghost';tr.append(g);place(g,a,b);tr.setPointerCapture(p.pointerId)
@@ -124,14 +212,34 @@ tr.onpointercancel=stop;tr.onpointerup=()=>{stop();if(e&&!conflict(d,a,b,e)&&b!=
 function options(a,b,v,step=.5){let s='';for(let h=a;h<=b;h+=step)s+='<option value="'+h+'" '+(v==h?'selected':'')+'>'+time(h)+'</option>';return s}
 function popup(title,body,submit,label='Save',extra=''){M.innerHTML='<form><h2>'+title+'</h2>'+body+'<div id="err" style="color:#ffa4aa"></div><div class="row actions">'+extra+'<button type=button id="cancel">Close</button>'+(submit?'<button class="mint">'+label+'</button>':'')+'</div></form>';$('cancel').onclick=()=>M.close();M.firstChild.onsubmit=p=>{p.preventDefault();if(submit)submit()};M.showModal()}
 function fields(a,b,step){return '<div class="row"><label>Start<select id="a">'+options(0,24-step,a,step)+'</select></label><label>End<select id="b">'+options(step,24,b,step)+'</select></label></div>'}
-function edit(e,d=e?.d??0,a=e?.a??L,b=e?.b??a+1){let k=e?.k??0
-popup(e?'Edit period':'New period','<label>Activity<input id="name" required maxlength="70" placeholder="What are you planning?"></label><label>Day<select id="day">'+days.map((n,i)=>'<option value="'+i+'" '+(i==d?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+fields(a,b,.5)+'<div class="row" id="palette"></div>',()=>{
+function pickColour(d,a,b,old){
+ const scores=colors.map(()=>0)
+ for(const x of list){
+  if(x===old)continue
+  scores[x.k]++
+  if(x.d===d)scores[x.k]+=8
+  if((x.d===d&&(x.b===a||x.a===b))||(Math.abs(x.d-d)===1&&x.a<b&&x.b>a))scores[x.k]+=1000
+ }
+ return scores.indexOf(Math.min(...scores))
+}
+function edit(e,d=e?.d??0,a=e?.a??L,b=e?.b??a+1){let k=e?.k??0,auto=!e&&db.autoColour!==false,changed=false
+popup(e?'Edit period':'New period','<label>Activity<input id="name" required maxlength="70" placeholder="What are you planning?"></label><label>Day<select id="day">'+days.map((n,i)=>'<option value="'+i+'" '+(i==d?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+fields(a,b,.5)+'<button type="button" id="autoColour">Auto Colour</button><div class="row" id="palette"></div>',()=>{
 let n=$('name').value.trim();a=+$('a').value;b=+$('b').value;d=+$('day').value
 if(!n||a>=b||conflict(d,a,b,e))return $('err').textContent=!n?'Enter an activity.':a>=b?'End must be after start.':'This time overlaps another period.'
-let item={n,a,b,d,k,done:e?.done??false};if(e)Object.assign(e,item,{sample:false});else list.push(item);db.l=Math.min(L,Math.floor(a));db.r=Math.max(R,Math.ceil(b));M.close();save()
+if(changed)db.autoColour=auto;if(auto)k=pickColour(d,a,b,e);let item={n,a,b,d,k,done:e?.done??false};if(e)Object.assign(e,item,{sample:false});else list.push(item);db.l=Math.min(L,Math.floor(a));db.r=Math.max(R,Math.ceil(b));M.close();save()
 },'Save period',e?'<button class="bad" id="del" type="button">Delete</button>':'')
 $('name').value=e?.n||'';if(e)$('del').onclick=()=>{list.splice(list.indexOf(e),1);M.close();save()}
-colors.forEach((color,i)=>{let btn=document.createElement('button');btn.style.setProperty('--shade',45+i*7);btn.type='button';btn.className='swatch'+(k==i?' chosen':'');btn.ariaLabel=['Lavender','Mint','Peach','Blue','Pink','Gold'][i];btn.style.setProperty('--c',color);btn.onclick=()=>{M.querySelector('.chosen').classList.remove('chosen');btn.classList.add('chosen');k=i};$('palette').append(btn)})}
+colors.forEach((color,i)=>{let btn=document.createElement('button');btn.style.setProperty('--shade',45+i*7);btn.type='button';btn.className='swatch'+(k==i?' chosen':'');btn.ariaLabel=['Lavender','Mint','Peach','Blue','Pink','Gold'][i];btn.style.setProperty('--c',color);btn.onclick=()=>{auto=false;changed=true;k=i;refresh()};$('palette').append(btn)})
+function refresh(){
+ if(auto)k=pickColour(+$('day').value,+$('a').value,+$('b').value,e)
+ $('autoColour').setAttribute('aria-pressed',auto)
+ $('autoColour').textContent='Auto Colour · '+(auto?'On':'Off')
+ Array.from($('palette').children).forEach((btn,i)=>{btn.classList.toggle('chosen',k===i);btn.setAttribute('aria-pressed',k===i)})
+}
+$('autoColour').onclick=()=>{auto=!auto;changed=true;refresh()}
+for(const id of ['day','a','b'])$(id).onchange=refresh
+refresh()
+}
 $('add').onclick=()=>{for(let d=0;d<7;d++)for(let a=L;a<R;a+=.5)if(!conflict(d,a,a+1)&&a+1<=R)return edit(null,d,a,a+1);edit()}
 $('hours').onclick=()=>popup('Visible hours',fields(L,R,1)+'<p class="muted">Periods outside these hours stay saved and count toward progress.</p>',()=>{if(+$('a').value>=+$('b').value)return $('err').textContent='End must be after start.';db.l=+$('a').value;db.r=+$('b').value;M.close();save()})
 
