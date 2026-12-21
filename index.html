@@ -73,6 +73,35 @@ footer .actions{display:flex;align-items:center;gap:5px}
 #palette{gap:8px;flex-wrap:wrap}
 #palette .swatch{width:28px;height:28px;padding:0}
 #palette .chosen{outline:2px solid var(--ink);outline-offset:1px}
+
+@keyframes unfold{from{opacity:0;transform:translateY(11px) scale(.975)}to{opacity:1;transform:none}}
+@keyframes shadeIn{from{opacity:0}to{opacity:1}}
+@keyframes stretch{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes breathe{from{box-shadow:0 0 5px color-mix(in srgb,currentColor 12%,transparent)}to{box-shadow:0 0 17px color-mix(in srgb,currentColor 28%,transparent)}}
+@keyframes ripple{from{opacity:.9;transform:scale(.5)}to{opacity:0;transform:scale(2.1)}}
+@media(prefers-reduced-motion:no-preference){
+button,summary,.profiles a{transition:background-color .2s,border-color .2s,box-shadow .2s,translate .2s,scale .16s,color .2s}
+@media(hover:hover){
+button:not(.edit,.dot):enabled:hover,summary:hover{translate:0 -1.5px;box-shadow:0 3px 12px #0002;border-color:var(--accent)}
+.event:hover{translate:0 -1px;filter:brightness(1.15);border-color:currentColor}
+.dot:hover:before{scale:1.35}
+}
+button:not(.edit):active{scale:.95}
+.event{transition:translate .18s,filter .18s,opacity .15s,border-color .18s}
+.event.live{animation:breathe 2.8s ease-in-out infinite alternate;border-color:currentColor}
+.event:after{transition:width 1s linear}
+.dot:before{transition:scale .18s}
+.dot{position:relative}
+.celebrate .dot:after{content:"";position:absolute;width:13px;height:13px;border:1px solid var(--accent);border-radius:50%;animation:ripple .52s ease-out both;pointer-events:none}
+.ghost{transition:left 90ms ease-out,width 90ms ease-out,background-color .14s}
+.meter i{transition:width .55s cubic-bezier(.22,1,.36,1)}
+.bar div{transform-origin:left;animation:stretch .62s cubic-bezier(.22,1,.36,1) both}
+dialog[open],#eraseMenu:not([hidden]),#social[open] nav{animation:unfold .24s cubic-bezier(.2,.85,.3,1) both}
+dialog[open]::backdrop{animation:shadeIn .22s both}
+dialog.hiding,dialog.hiding::backdrop{animation:none;opacity:0;transition:opacity .14s}
+::view-transition-old(root){animation:shadeIn .32s ease reverse}
+::view-transition-new(root){animation:shadeIn .36s ease}
+}
 </style>
 <canvas id="sky"></canvas><main><header><strong><svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 3h18c0 5-4 7-9 11S5 20 5 25h18c0-5-4-7-9-11S5 8 5 3Z"/><path fill="currentColor" stroke="none" d="M9 6h10l-5 4zM8.5 23l5.5-4 5.5 4z"/></svg><span>Timetablu</span></strong><div class="row nav"><button id="prev" aria-label="Previous week">‹</button><b id="range"></b><button id="next" aria-label="Next week">›</button><button id="today">Today</button></div>
 <div class="progress"><span id="count"></span><div class="meter"><i id="fill"></i></div><b id="pct"></b></div>
@@ -108,8 +137,41 @@ const pad=n=>String(n).padStart(2,'0'),time=h=>pad(Math.floor(h))+':'+pad(Math.r
 let erasing=false,historyErase=[]
 function save(eraseAction=false){if(eraseAction!==true){historyErase=[];stopErase()}try{localStorage.timetabluTrio=JSON.stringify(db)}catch{$('notice').textContent='Storage unavailable. Changes only last until reload.'}render()}
 const modes=document.querySelectorAll('[data-mode]')
-for(const btn of modes)btn.onclick=()=>{db.theme=btn.dataset.mode;save()}
+for(const btn of modes)btn.onclick=()=>{if(btn.dataset.mode===document.body.dataset.theme)return
+ const apply=()=>{db.theme=btn.dataset.mode;save()}
+ if(document.startViewTransition&&!still.matches)document.startViewTransition(apply)
+ else apply()}
+
+const still=matchMedia('(prefers-reduced-motion: reduce)')
+let painted=false,previousWeek,previousTheme
+function motion(el,frames,ms=300,delay=0){
+ if(!still.matches&&el?.animate)el.animate(frames,{duration:ms,delay,easing:'cubic-bezier(.2,.8,.25,1)',fill:'backwards'})
+}
 function render(){
+ const old=new Map([...G.querySelectorAll('.event')].map(el=>[el.period,{rect:el.getBoundingClientRect(),done:el.classList.contains('done')}]))
+ const firstPaint=!painted,delta=off-(previousWeek??off),theme=db.theme||'space'
+ const switched=painted&&previousTheme!==theme
+ painted=true;previousWeek=off;previousTheme=theme
+ buildGrid()
+ if(switched){motion(document.querySelector('main'),[{opacity:.6},{opacity:1}],320);draw(performance.now());return}
+ if(delta||firstPaint){
+  G.querySelectorAll('.line').forEach((row,i)=>motion(row,[{opacity:0,transform:delta?'translateX('+Math.sign(delta)*22+'px)':'translateY(8px)'},{opacity:1,transform:'none'}],320,i*21))
+  motion($('range'),[{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'none'}])
+  return
+ }
+ for(const tile of G.querySelectorAll('.event')){
+  const prior=old.get(tile.period)
+  if(!prior){motion(tile,[{opacity:0,transform:'translateY(7px) scale(.87)'},{opacity:1,transform:'scale(1.025)',offset:.72},{transform:'none'}],350);continue}
+  const r=tile.getBoundingClientRect(),x=prior.rect.left-r.left,y=prior.rect.top-r.top
+  if(Math.abs(x)>2||Math.abs(y)>2)motion(tile,[{transform:'translate('+x+'px,'+y+'px) scale(.97)',opacity:.65},{transform:'none',opacity:1}],245)
+  if(prior.done!==!!tile.period.done){
+   if(tile.period.done)tile.classList.add('celebrate')
+   motion(tile,[{transform:'scale(1)'},{transform:'scale(.96)',offset:.28},{transform:'scale(1.018)',offset:.7},{transform:'none'}],340)
+   motion($('pct'),[{transform:'scale(1.16)',color:'var(--accent)'},{transform:'none'}],440)
+  }
+ }
+}
+function buildGrid(){
 document.body.dataset.theme=db.theme||'space'
 for(const btn of modes)btn.setAttribute('aria-pressed',btn.dataset.mode===document.body.dataset.theme)
 
@@ -210,7 +272,16 @@ tr.onpointermove=q=>{if(Math.abs(q.clientX-p.clientX)<5)return;let x=Math.round(
 function stop(){g.remove();tr.onpointermove=tr.onpointerup=tr.onpointercancel=null}
 tr.onpointercancel=stop;tr.onpointerup=()=>{stop();if(e&&!conflict(d,a,b,e)&&b!==e.b){e.b=b;e.sample=false;save()}else edit(e,d,a,b)}}
 function options(a,b,v,step=.5){let s='';for(let h=a;h<=b;h+=step)s+='<option value="'+h+'" '+(v==h?'selected':'')+'>'+time(h)+'</option>';return s}
-function popup(title,body,submit,label='Save',extra=''){M.innerHTML='<form><h2>'+title+'</h2>'+body+'<div id="err" style="color:#ffa4aa"></div><div class="row actions">'+extra+'<button type=button id="cancel">Close</button>'+(submit?'<button class="mint">'+label+'</button>':'')+'</div></form>';$('cancel').onclick=()=>M.close();M.firstChild.onsubmit=p=>{p.preventDefault();if(submit)submit()};M.showModal()}
+function dismiss(){
+ if(still.matches)return M.close()
+ if(M.classList.contains('hiding'))return
+ const fx=M.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(8px) scale(.98)'}],{duration:150,easing:'ease-in',fill:'forwards'})
+ M.classList.add('hiding')
+ M.inert=true
+ fx.onfinish=()=>{M.close();M.inert=false;M.classList.remove('hiding');fx.cancel()}
+}
+M.oncancel=e=>{e.preventDefault();dismiss()}
+function popup(title,body,submit,label='Save',extra=''){M.innerHTML='<form><h2>'+title+'</h2>'+body+'<div id="err" style="color:#ffa4aa"></div><div class="row actions">'+extra+'<button type=button id="cancel">Close</button>'+(submit?'<button class="mint">'+label+'</button>':'')+'</div></form>';$('cancel').onclick=()=>dismiss();M.firstChild.onsubmit=p=>{p.preventDefault();if(submit)submit()};M.showModal();M.querySelectorAll('.bar div').forEach((el,i)=>el.style.animationDelay=65+i*45+'ms')}
 function fields(a,b,step){return '<div class="row"><label>Start<select id="a">'+options(0,24-step,a,step)+'</select></label><label>End<select id="b">'+options(step,24,b,step)+'</select></label></div>'}
 function pickColour(d,a,b,old){
  const scores=colors.map(()=>0)
@@ -226,9 +297,9 @@ function edit(e,d=e?.d??0,a=e?.a??L,b=e?.b??a+1){let k=e?.k??0,auto=!e&&db.autoC
 popup(e?'Edit period':'New period','<label>Activity<input id="name" required maxlength="70" placeholder="What are you planning?"></label><label>Day<select id="day">'+days.map((n,i)=>'<option value="'+i+'" '+(i==d?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+fields(a,b,.5)+'<button type="button" id="autoColour">Auto Colour</button><div class="row" id="palette"></div>',()=>{
 let n=$('name').value.trim();a=+$('a').value;b=+$('b').value;d=+$('day').value
 if(!n||a>=b||conflict(d,a,b,e))return $('err').textContent=!n?'Enter an activity.':a>=b?'End must be after start.':'This time overlaps another period.'
-if(changed)db.autoColour=auto;if(auto)k=pickColour(d,a,b,e);let item={n,a,b,d,k,done:e?.done??false};if(e)Object.assign(e,item,{sample:false});else list.push(item);db.l=Math.min(L,Math.floor(a));db.r=Math.max(R,Math.ceil(b));M.close();save()
+if(changed)db.autoColour=auto;if(auto)k=pickColour(d,a,b,e);let item={n,a,b,d,k,done:e?.done??false};if(e)Object.assign(e,item,{sample:false});else list.push(item);db.l=Math.min(L,Math.floor(a));db.r=Math.max(R,Math.ceil(b));dismiss();save()
 },'Save period',e?'<button class="bad" id="del" type="button">Delete</button>':'')
-$('name').value=e?.n||'';if(e)$('del').onclick=()=>{list.splice(list.indexOf(e),1);M.close();save()}
+$('name').value=e?.n||'';if(e)$('del').onclick=()=>{list.splice(list.indexOf(e),1);dismiss();save()}
 colors.forEach((color,i)=>{let btn=document.createElement('button');btn.style.setProperty('--shade',45+i*7);btn.type='button';btn.className='swatch'+(k==i?' chosen':'');btn.ariaLabel=['Lavender','Mint','Peach','Blue','Pink','Gold'][i];btn.style.setProperty('--c',color);btn.onclick=()=>{auto=false;changed=true;k=i;refresh()};$('palette').append(btn)})
 function refresh(){
  if(auto)k=pickColour(+$('day').value,+$('a').value,+$('b').value,e)
@@ -241,7 +312,7 @@ for(const id of ['day','a','b'])$(id).onchange=refresh
 refresh()
 }
 $('add').onclick=()=>{for(let d=0;d<7;d++)for(let a=L;a<R;a+=.5)if(!conflict(d,a,a+1)&&a+1<=R)return edit(null,d,a,a+1);edit()}
-$('hours').onclick=()=>popup('Visible hours',fields(L,R,1)+'<p class="muted">Periods outside these hours stay saved and count toward progress.</p>',()=>{if(+$('a').value>=+$('b').value)return $('err').textContent='End must be after start.';db.l=+$('a').value;db.r=+$('b').value;M.close();save()})
+$('hours').onclick=()=>popup('Visible hours',fields(L,R,1)+'<p class="muted">Periods outside these hours stay saved and count toward progress.</p>',()=>{if(+$('a').value>=+$('b').value)return $('err').textContent='End must be after start.';db.l=+$('a').value;db.r=+$('b').value;dismiss();save()})
 
 function menu(open){
  $('eraseMenu').hidden=!open
