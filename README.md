@@ -3,6 +3,7 @@
 <div align="center">
 
 ### [Open Timetablu ↗](https://arihant-kumar-utsav.github.io/timetablu/)
+{AI SLOP PROJECT}
 
 Free to use · No account required · Space, Mono and Light themes
 
